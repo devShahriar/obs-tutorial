@@ -1,0 +1,45 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+# ──────────────────────────────────────────────
+# Alertmanager configuration
+# ──────────────────────────────────────────────
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+# ──────────────────────────────────────────────
+# Alert rules
+# ──────────────────────────────────────────────
+rule_files:
+  - "alert-rules.yml"
+
+# ──────────────────────────────────────────────
+# Scrape targets
+# ──────────────────────────────────────────────
+scrape_configs:
+  # Prometheus itself
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Node Exporter - host/OS metrics (CPU, memory, disk, network)
+  - job_name: "node-exporter"
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          instance: "host-1"
+
+  # cAdvisor - container metrics
+  - job_name: "cadvisor"
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  # Demo App - custom application metrics
+  - job_name: "demo-app"
+    static_configs:
+      - targets: ["demo-app:4000"]
+    metrics_path: /metrics
